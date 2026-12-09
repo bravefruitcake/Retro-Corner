@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="art_size">232dp</dimen>
+    <dimen name="center_margin_top">50dp</dimen>
+    <dimen name="center_margin_bottom">82dp</dimen>
+    <dimen name="title_margin_top">14dp</dimen>
+    <dimen name="seek_margin_top">8dp</dimen>
+</resources>
