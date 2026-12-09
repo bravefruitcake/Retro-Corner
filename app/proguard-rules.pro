@@ -7,3 +7,6 @@
 -keepclasseswithmembernames,includedescriptorclasses class com.retrocorner.player.NativeAudioDsp {
     native <methods>;
 }
+-keepclasseswithmembernames,includedescriptorclasses class com.retrocorner.player.SurfansDirectHook {
+    native <methods>;
+}

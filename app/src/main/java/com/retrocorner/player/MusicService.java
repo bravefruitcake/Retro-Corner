@@ -1538,11 +1538,31 @@ public final class MusicService extends Service implements AudioManager.OnAudioF
                     .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                     .build();
             if (requireDirectSupport && !isDirectSupported(fmt, attrs)) return null;
-            AudioTrack track = tryBuildAudioTrack(attrs, fmt, srcRate, bpf, performanceMode);
+            AudioTrack track = null;
+            boolean hookApplied = false;
+            boolean useHook = requireDirectSupport
+                    && SurfansDirectHook.isDeviceEligible()
+                    && SurfansDirectHook.isWiredOutputConnected(mAudioManager)
+                    && SurfansDirectHook.isSupportedWiredDirectFormat(srcRate, nf)
+                    && SurfansDirectHook.ensureInstalled();
+            if (useHook) {
+                SurfansDirectHook.setForceDirectForCurrentThread(true);
+                try {
+                    track = tryBuildAudioTrack(attrs, fmt, srcRate, bpf, performanceMode);
+                } finally {
+                    SurfansDirectHook.setForceDirectForCurrentThread(false);
+                }
+                hookApplied = SurfansDirectHook.consumeHookAppliedFlag();
+            }
+            if (track == null) {
+                hookApplied = false;
+                track = tryBuildAudioTrack(attrs, fmt, srcRate, bpf, performanceMode);
+            }
             if (track != null) {
                 if (track.getSampleRate() == srcRate) {
                     Log.i(TAG, "Opened output: sr=" + srcRate + " bps=" + srcBps
-                            + " route=" + routeKind + " fmt=" + nf + " label=" + label);
+                            + " route=" + routeKind + " fmt=" + nf + " label=" + label
+                            + " hookDirect=" + hookApplied);
                     OutputSpec spec = new OutputSpec(
                             true, srcRate, nf, bpf, label, routeKind, key, performanceMode);
                     return new OutputConfig(track, spec);

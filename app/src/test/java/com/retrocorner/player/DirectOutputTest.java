@@ -95,4 +95,43 @@ public class DirectOutputTest {
                 44100, NativeFlacDecoder.FMT_PCM_16, true,
                 44100, NativeFlacDecoder.FMT_PCM_16, false));
     }
+
+    @Test
+    public void surfansDirectHook_strictlyTargetsF20ProSeriesOnly() {
+        assertTrue(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "SURFANSF20Pro", "SURFANSF20Pro", "SURFANSF20Pro", "SURFANSF20Pro",
+                31, "", false));
+        assertTrue(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "alps", "alps", "MA-905", "MA-905",
+                31, "", true));
+
+        // Dedicated Direct-PCM DAPs (including F35Pro) and Android 14+ / generic phones must stay unhooked
+        assertFalse(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "Surfans", "Surfans", "F35Pro", "F35Pro",
+                33, "", true));
+        assertFalse(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "FiiO", "FiiO", "M11", "M11",
+                31, "", true));
+        assertFalse(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "Google", "google", "Pixel 8", "shiba",
+                34, "", false));
+        assertFalse(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "Google", "google", "Pixel 6", "oriole",
+                31, "", false));
+        assertFalse(SurfansDirectHook.shouldUseExplicitDirectHook(
+                "SURFANSF20Pro", "SURFANSF20Pro", "SURFANSF20Pro", "SURFANSF20Pro",
+                34, "", true));
+    }
+
+    @Test
+    public void surfansDirectHook_matchesWiredDirectFormats() {
+        assertTrue(SurfansDirectHook.isSupportedWiredDirectFormat(44100, NativeFlacDecoder.FMT_PCM_16));
+        assertTrue(SurfansDirectHook.isSupportedWiredDirectFormat(96000, NativeFlacDecoder.FMT_PCM_32));
+        assertTrue(SurfansDirectHook.isSupportedWiredDirectFormat(88200, NativeFlacDecoder.FMT_PCM_32));
+        assertTrue(SurfansDirectHook.isSupportedWiredDirectFormat(384000, NativeFlacDecoder.FMT_PCM_32));
+
+        assertFalse(SurfansDirectHook.isSupportedWiredDirectFormat(96000, NativeFlacDecoder.FMT_PCM_FLOAT));
+        assertFalse(SurfansDirectHook.isSupportedWiredDirectFormat(96000, NativeFlacDecoder.FMT_PCM_24_PACKED));
+        assertFalse(SurfansDirectHook.isSupportedWiredDirectFormat(12345, NativeFlacDecoder.FMT_PCM_16));
+    }
 }

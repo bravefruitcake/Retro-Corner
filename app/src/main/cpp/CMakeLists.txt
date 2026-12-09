@@ -7,6 +7,7 @@ add_library(retroflac SHARED
     retrowav.c
     retrodsd.c
     retro_dsp.c
+    retro_direct_hook.c
 )
 
 target_compile_definitions(retroflac PRIVATE
@@ -15,6 +16,7 @@ target_compile_definitions(retroflac PRIVATE
 
 target_link_libraries(retroflac PRIVATE
     m
+    log
 )
 
 target_link_options(retroflac PRIVATE
